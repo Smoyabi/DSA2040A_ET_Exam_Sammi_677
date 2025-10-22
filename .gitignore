@@ -1,0 +1,12 @@
+# Ignore Python cache and venvs
+__pycache__/
+.ipynb_checkpoints/
+venv/
+.venv/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore data backups or OS junk
+.DS_Store
+Thumbs.db
