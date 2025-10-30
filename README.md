@@ -1,136 +1,311 @@
-# DSA2040A_ET_Exam_Sammi_677
+# DSA 2040A Load Phase — ETL Project
 
-## 1. Project Overview
-This repository contains the ET (Extract & Transform) deliverables for the DSA2040A mid-semester exam.  
-Objective: extract, profile and clean a real transactional dataset, then apply meaningful transformations to produce analytics-ready CSV outputs. This project uses the UCI *Online Retail* dataset and demonstrates reproducible ETL using Jupyter notebooks.
-
-**Student:** Sammi (ID suffix: 677)  
-**Repository:** `ET_Exam_Sammi_677/`
+## Overview
+This project demonstrates the **Load Phase** of the ETL (Extract, Transform, Load) pipeline.  
+The focus is to load previously transformed datasets into a **SQLite** database and verify the successful load process.
 
 ---
 
-## 2. Data Source
-**Dataset:** Online Retail (UCI Machine Learning Repository) — transactional sales data for a UK-based online retailer.  
-**Original file used:** `data/Online Retail.xlsx` (Excel). The extract notebook will convert and save it as `data/raw_data.csv`.
-
-**Dataset description (brief):**
-- Columns: `InvoiceNo`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `UnitPrice`, `CustomerID`, `Country`
-- Rows: ~541,909 (satisfies ≥8,000 rows requirement)
-
-**Source link:** UCI Machine Learning Repository — *Online Retail* (place a link to the UCI page in your repo if required).
+## Objectives
+- Load transformed datasets into a SQLite database.
+- Verify data integrity by reading a sample of records.
+- Maintain a clean, professional, and well-documented GitHub repository.
 
 ---
 
-## 3. ET Phases (what I did)
+## Folder Structure
+ETL_Lab/
+ etl_lab
+├── transformed/
+│ ├── transformed_full.csv
+│ └── transformed_incremental.csv
+│
+├── loaded/
+│ ├── full_data.db
+│ └── incremental_data.db
+│
+├── etl_load.ipynb
+├── README.md
+└── .gitignore
 
-### Extract (`etl_extract.ipynb`)
-- Read `data/Online Retail.xlsx` and saved as `data/raw_data.csv`.
-- Performed profiling: `.head()`, `.info()`, `.describe()` (numeric + all).
-- Identified and documented data quality issues:
-  - Missing `CustomerID` values (quantified with counts & %).
-  - Negative/zero `Quantity` (returns / error rows).
-  - Cancellations (`InvoiceNo` starting with `C`) indicating returns.
-  - Exact and logical duplicates.
-- Created an incremental subset `data/incremental_data.csv` (most recent 30 days; fallback to last N rows if dates missing).
-- Saved validated CSVs (overwrote `raw_data.csv` and wrote `incremental_data.csv`) and included assertions to ensure reproducibility.
-
-### Transform (`etl_transform.ipynb`)
-- Loaded validated CSVs and applied ≥5 transformations across categories:
-  - **Cleaning:** removed cancellations, filtered non-positive quantities, dropped duplicates.
-  - **Standardization:** normalized column names to `snake_case`, coerced dtypes, parsed dates.
-  - **Enrichment:** derived `total_cost = quantity * unit_price`, `order_week`, `order_day`.
-  - **Structural:** split `description` into `product_name` and `product_detail`.
-  - **Categorization & Filtering:** created `sales_bracket` bins and removed extreme outliers (99.9th percentile).
-- Produced `transformed/transformed_full.csv` and `transformed/transformed_incremental.csv`.
-- Included before/after displays for each transformation and assertions (schema checks, row counts, duplicate checks).
-
-**Bonus section (optional):**
-- Customer-level aggregation (`customer_summary`) with `total_spent`, `avg_order_value`, `orders`, `items`.
-- Pareto (80/20) visualization showing top products contributing to revenue.
 
 ---
 
-## 4. Tools Used
-- Python 3.x  
-- Jupyter Notebook / JupyterLab  
-- pandas (data cleaning & transformation)  
-- numpy  
-- openpyxl (read Excel)  
-- matplotlib (visualizations)  
-
-See `requirements.txt` for exact versions used.
+## Tools and Libraries
+- **Python 3.13**
+- **pandas** — for data loading and inspection  
+- **sqlite3** — built-in Python library for SQLite database management
 
 ---
 
-## 5. Steps to Run the Project (reproducible from scratch)
+## Load Implementation Summary
 
-1. **Clone the repo** (or download ZIP) and `cd` into the repo root:
-   ```bash
-   git clone <your-repo-url>
-   cd ET_Exam_Sammi_677
+### SQLite Loading
+The transformed CSV files were read into pandas DataFrames and written into SQLite databases using:
+**pandas & sqlite3**
 
-2. Create & activate a virtual environment (recommended):
+## Verification
 
-    python -m venv venv
-    # Linux / macOS
-    source venv/bin/activate
-    # Windows (PowerShell)
-    # .\venv\Scripts\Activate.ps1
+After loading, verification was done by running sample SQL queries:
+Output: Displayed the top 5 records, confirming that data, columns, and data types were loaded successfully.
 
-3. **Install required packages:**
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-    pip install -r requirements.txt
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-4. Place the dataset:
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>invoice_no</th>
+      <th>stock_code</th>
+      <th>description</th>
+      <th>quantity</th>
+      <th>invoice_date</th>
+      <th>unit_price</th>
+      <th>customer_id</th>
+      <th>country</th>
+      <th>total_cost</th>
+      <th>order_week</th>
+      <th>order_day</th>
+      <th>product_name</th>
+      <th>product_detail</th>
+      <th>sales_bracket</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>536365</td>
+      <td>85123A</td>
+      <td>WHITE HANGING HEART T-LIGHT HOLDER</td>
+      <td>6</td>
+      <td>2010-12-01 08:26:00</td>
+      <td>2.55</td>
+      <td>17850.0</td>
+      <td>United Kingdom</td>
+      <td>15.30</td>
+      <td>48</td>
+      <td>2010-12-01</td>
+      <td>WHITE HANGING HEART T-LIGHT HOLDER</td>
+      <td>None</td>
+      <td>Very Low</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>536365</td>
+      <td>71053</td>
+      <td>WHITE METAL LANTERN</td>
+      <td>6</td>
+      <td>2010-12-01 08:26:00</td>
+      <td>3.39</td>
+      <td>17850.0</td>
+      <td>United Kingdom</td>
+      <td>20.34</td>
+      <td>48</td>
+      <td>2010-12-01</td>
+      <td>WHITE METAL LANTERN</td>
+      <td>None</td>
+      <td>Low</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>536365</td>
+      <td>84406B</td>
+      <td>CREAM CUPID HEARTS COAT HANGER</td>
+      <td>8</td>
+      <td>2010-12-01 08:26:00</td>
+      <td>2.75</td>
+      <td>17850.0</td>
+      <td>United Kingdom</td>
+      <td>22.00</td>
+      <td>48</td>
+      <td>2010-12-01</td>
+      <td>CREAM CUPID HEARTS COAT HANGER</td>
+      <td>None</td>
+      <td>Low</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>536365</td>
+      <td>84029G</td>
+      <td>KNITTED UNION FLAG HOT WATER BOTTLE</td>
+      <td>6</td>
+      <td>2010-12-01 08:26:00</td>
+      <td>3.39</td>
+      <td>17850.0</td>
+      <td>United Kingdom</td>
+      <td>20.34</td>
+      <td>48</td>
+      <td>2010-12-01</td>
+      <td>KNITTED UNION FLAG HOT WATER BOTTLE</td>
+      <td>None</td>
+      <td>Low</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>536365</td>
+      <td>84029E</td>
+      <td>RED WOOLLY HOTTIE WHITE HEART.</td>
+      <td>6</td>
+      <td>2010-12-01 08:26:00</td>
+      <td>3.39</td>
+      <td>17850.0</td>
+      <td>United Kingdom</td>
+      <td>20.34</td>
+      <td>48</td>
+      <td>2010-12-01</td>
+      <td>RED WOOLLY HOTTIE WHITE HEART.</td>
+      <td>None</td>
+      <td>Low</td>
+    </tr>
+  </tbody>
+</table>
+</div>
 
-    Put the downloaded Online Retail.xlsx into data/Online Retail.xlsx.
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-    (If already present, skip this step.)
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-5 **Run the extract notebook (converts Excel → CSV and performs profiling):**
-# Option A: run interactively
-jupyter lab
-# then open and run etl_extract.ipynb from the notebook UI
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>invoice_no</th>
+      <th>stock_code</th>
+      <th>description</th>
+      <th>quantity</th>
+      <th>invoice_date</th>
+      <th>unit_price</th>
+      <th>customer_id</th>
+      <th>country</th>
+      <th>total_cost</th>
+      <th>order_week</th>
+      <th>order_day</th>
+      <th>product_name</th>
+      <th>product_detail</th>
+      <th>sales_bracket</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>575317</td>
+      <td>23544</td>
+      <td>WALL ART MID CENTURY MODERN</td>
+      <td>2</td>
+      <td>2011-11-09 13:12:00</td>
+      <td>8.25</td>
+      <td>17402.0</td>
+      <td>United Kingdom</td>
+      <td>16.50</td>
+      <td>45</td>
+      <td>2011-11-09</td>
+      <td>WALL ART MID CENTURY MODERN</td>
+      <td>None</td>
+      <td>Very Low</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>575317</td>
+      <td>21790</td>
+      <td>VINTAGE SNAP CARDS</td>
+      <td>12</td>
+      <td>2011-11-09 13:12:00</td>
+      <td>0.85</td>
+      <td>17402.0</td>
+      <td>United Kingdom</td>
+      <td>10.20</td>
+      <td>45</td>
+      <td>2011-11-09</td>
+      <td>VINTAGE SNAP CARDS</td>
+      <td>None</td>
+      <td>Very Low</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>575317</td>
+      <td>21791</td>
+      <td>VINTAGE HEADS AND TAILS CARD GAME</td>
+      <td>12</td>
+      <td>2011-11-09 13:12:00</td>
+      <td>1.25</td>
+      <td>17402.0</td>
+      <td>United Kingdom</td>
+      <td>15.00</td>
+      <td>45</td>
+      <td>2011-11-09</td>
+      <td>VINTAGE HEADS AND TAILS CARD GAME</td>
+      <td>None</td>
+      <td>Very Low</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>575317</td>
+      <td>22619</td>
+      <td>SET OF 6 SOLDIER SKITTLES</td>
+      <td>80</td>
+      <td>2011-11-09 13:12:00</td>
+      <td>3.39</td>
+      <td>17402.0</td>
+      <td>United Kingdom</td>
+      <td>271.20</td>
+      <td>45</td>
+      <td>2011-11-09</td>
+      <td>SET OF 6 SOLDIER SKITTLES</td>
+      <td>None</td>
+      <td>Medium</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>575318</td>
+      <td>23318</td>
+      <td>BOX OF 6 MINI VINTAGE CRACKERS</td>
+      <td>12</td>
+      <td>2011-11-09 13:17:00</td>
+      <td>2.49</td>
+      <td>14921.0</td>
+      <td>United Kingdom</td>
+      <td>29.88</td>
+      <td>45</td>
+      <td>2011-11-09</td>
+      <td>BOX OF 6 MINI VINTAGE CRACKERS</td>
+      <td>None</td>
+      <td>Low</td>
+    </tr>
+  </tbody>
+</table>
+</div>
 
-# Option B: run headlessly (execute all cells)
-jupyter nbconvert --to notebook --execute etl_extract.ipynb --ExecutePreprocessor.timeout=600 --output etl_extract_executed.ipynb
+## Issues & Resolutions
 
-6. Run the transform notebook:
-jupyter nbconvert --to notebook --execute etl_transform.ipynb --ExecutePreprocessor.timeout=600 --output etl_transform_executed.ipynb
-
-7. Check outputs:
-
-    data/raw_data.csv (validated raw CSV)
-
-    data/incremental_data.csv (incremental subset)
-
-    transformed/transformed_full.csv
-
-    transformed/transformed_incremental.csv
-
-8. Optional: view or export final reports / figures from notebooks or open outputs in Excel
-
-## 6. Sample outputs / screenshots (examples)
-
-Note: these are small sample excerpts — run the notebooks to regenerate exact outputs.
-**Data quality summary (example table)**
-
-| column     | issue                      | count  | severity | recommended_fix                       |
-| ---------- | -------------------------- | ------ | -------- | ------------------------------------- |
-| CustomerID | missing values             | 135080 | High     | Impute/flag or exclude from analytics |
-| Quantity   | negative or zero values    | 10000  | High     | Treat as returns / filter             |
-| InvoiceNo  | cancellations (starts 'C') | 5000   | Medium   | Exclude from sales KPIs               |
-
-**Sample raw_data.csv head**
-InvoiceNo,StockCode,Description,Quantity,InvoiceDate,UnitPrice,CustomerID,Country
-536365,85123A,WHITE HANGING HEART T-LIGHT HOLDER,6,2010-12-01 08:26:00,2.55,17850,United Kingdom
-...
-
-**Sample transformed columns**
-invoice_no,stock_code,description,quantity,invoice_date,unit_price,customer_id,country,total_cost,order_week,product_name,sales_bracket
-...
+| Issue                        | Cause                       | Solution                                                         |
+| ---------------------------- | --------------------------- | ---------------------------------------------------------------- |
+| `sqlite3` installation error | Tried to install using pip  | Recognized `sqlite3` is built-in; used `import sqlite3` directly |
+| Folder not found error       | Missing `loaded/` directory | Added `os.makedirs('loaded', exist_ok=True)` before saving files |
 
 
-
-
-
+Name: Sammi Oyabi
+Course: DSA 2040A — Data Science & Analytics
+Institution: United States International University
+Date: October 30th 2025 
